@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnaval-en-juego-editorial-2027-3';
+const CACHE_NAME = 'carnaval-en-juego-editorial-2027-5';
 const STATIC_ASSETS = [
   '/',
   '/brand.css',
@@ -12,7 +12,12 @@ const STATIC_ASSETS = [
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
-  '/apple-touch-icon.png'
+  '/apple-touch-icon.png',
+  '/icon-192-2027.png',
+  '/icon-512-2027.png',
+  '/apple-touch-icon-2027.png',
+  '/favicon-2027.png',
+  '/app-icon-2027.svg'
 ];
 
 self.addEventListener('install', event => {
@@ -44,6 +49,20 @@ self.addEventListener('fetch', event => {
           return response;
         })
         .catch(() => caches.match('/'))
+    );
+    return;
+  }
+
+  // Installation metadata must reach the server so installed apps can discover new icons.
+  if (url.pathname === '/manifest.webmanifest') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
+        }
+        return response;
+      }).catch(() => caches.match(request))
     );
     return;
   }
